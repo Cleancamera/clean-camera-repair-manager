@@ -1,0 +1,16 @@
+CLEAN CAMERA REPAIR MANAGER V4.0 — STAGING BUILD
+Do not install into the existing V3 database or connect the existing site.
+1. Create a new private GitHub repository clean-camera-repair-manager.
+2. Create a new Supabase project with the same name. In its SQL editor run INSTALL.sql once. If any error occurs, stop; do not run fragments.
+3. In Authentication > Users create a test administrator. In SQL editor insert its UUID:
+   insert into public.staff_members(user_id,full_name,role) values ('REPLACE-WITH-USER-UUID','Administrator','admin');
+4. Upload the package contents to the new private repository. Connect it to a new Netlify site. Publish directory public; functions netlify/functions (netlify.toml included).
+5. Set Netlify environment variables SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY to the NEW project values. Set SUPABASE_SERVICE_ROLE_KEY to the NEW project server-only key. Never commit secrets. Set APP_URL to the new site URL, EMAIL_FROM to your verified sender, EMAIL_REPLY_TO to tim@cleancamera.com, RESEND_API_KEY to your Resend key. Set ENABLE_EMAIL=false initially. Deploy.
+6. Sign in as administrator, create two test customer accounts (retail and wholesale). Create test users in Supabase Authentication. Link each user to its account in SQL editor using:
+   insert into public.customer_account_users(account_id,user_id) values ('ACCOUNT-UUID','USER-UUID');
+7. Test intake with multiple items, check-in, parts plan before estimate, send estimate, approve as customer, deposit, order and receive parts, revised estimate, decline, beyond repair, completion, shipping, history, printing and account isolation. Use test addresses only. Inspect cc_decision_outbox. Before enabling email, remove test queue entries or verify every recipient is a test address. ENABLE_EMAIL=true enables scheduled delivery every five minutes and manual messages.
+8. Do not switch live operations until testing and migration are complete.
+
+MIGRATION: No live data or credentials included. Export fresh V3 database data and auth-user/account mappings at cutover. Preserve UUIDs for accounts, repairs, parts, boxes, history and estimate versions. Auth identities must be migrated securely or recreated and mapped; never import password data through chat. Import in dependency order, omit generated estimate_total, disable user triggers during import in a controlled transaction, reconcile counts and work-order sequence (do not blindly reset to 205), and check all pending estimate versions. This package does not contain an automated migration script because the live data and exact constraints have not been verified. Keep V3 running until validated.
+
+LIMITATIONS: JavaScript syntax checked only; SQL and live integration not executed. This is a staging candidate, not a verified production release. Parts editor remains separate from equipment details; customer history includes repair records and estimate versions, not all internal events. Customer notification messages are automatic templates; manual email remains editable. Account user linking is currently through Supabase, not an in-app invitation tool. Shipping notifications currently per item, not consolidated. Existing historical approvals cannot be reconstructed from missing data. Verify workflow and email recipient rules before production.
